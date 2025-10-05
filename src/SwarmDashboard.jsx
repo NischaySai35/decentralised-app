@@ -42,19 +42,26 @@ if (firebaseConfig) {
 // ====================================================
 
 
+// === Visual / Theming: background & header icon (replace with your actual paths) ===
+const bgImagePath = '/bg.jpg'; // e.g. '/assets/bg-farm.jpg'
+const headerIconPath = '/icon.jpg';   // e.g. '/assets/logo-round.png'
+// ====================================================
+
 // === Utility Components ===
 
-const IconText = ({ icon: Icon, children, className = '' }) => (
-  <div className="flex items-center space-x-2 text-sm">
-    <Icon className="w-4 h-4 text-green-500" />
-    <span className={className}>{children}</span>
+// Card: slightly more translucent so background image shows through (80%)
+const Card = ({ children, title, className = '' }) => (
+  <div className={`bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-100 ${className}`}>
+    {title && <h2 className="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">{title}</h2>}
+    {children}
   </div>
 );
 
-const Card = ({ children, title, className = '' }) => (
-  <div className={`bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-2xl border border-gray-100 ${className}`}>
-    {title && <h2 className="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">{title}</h2>}
-    {children}
+// Added missing IconText helper to avoid "IconText is not defined" runtime error
+const IconText = ({ icon: Icon, children, className = '' }) => (
+  <div className={`flex items-center space-x-2 ${className}`}>
+    {Icon && <Icon className="w-5 h-5" />}
+    <div>{children}</div>
   </div>
 );
 
@@ -70,8 +77,8 @@ const TransactionModal = ({ isOpen, onClose, title, message, isSuccess }) => {
                         <CheckCircle className="w-12 h-12 text-green-500 mb-4" /> : 
                         <XCircle className="w-12 h-12 text-red-500 mb-4" />
                     }
-                    <h3 className="text-xl font-bold mb-2 text-gray-800">{title}</h3>
-                    <p className="text-gray-600 text-center text-sm mb-4">{message}</p>
+                    <h3 className="text-xl font-bold mb-2 text-gray-800 whitespace-pre-line">{title}</h3>
+                    <p className="text-gray-600 text-center text-sm mb-4 whitespace-pre-line">{message}</p>
                     <button 
                         onClick={onClose} 
                         className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition duration-200"
@@ -299,6 +306,57 @@ const XAIContent = ({ onClose }) => (
 );
 
 
+// ===== Add Footer component =====
+const Footer = () => (
+  <footer className="mt-12">
+    <Card className="p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+          <h4 className="font-semibold mb-2">Frontend</h4>
+          <ul className="text-sm text-gray-600 space-y-1">
+            <li>React</li>
+            <li>Tailwind CSS</li>
+            <li>Vite React App</li>
+            <li>Lucide Icons</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-semibold mb-2">Decentralisation / Backend</h4>
+          <ul className="text-sm text-gray-600 space-y-1">
+            <li>Firebase Auth & Firestore</li>
+            <li>IPFS / Filecoin (decentralised storage)</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-semibold mb-2">Blockchain / Smart Contracts</h4>
+          <ul className="text-sm text-gray-600 space-y-1">
+            <li>Ethereum / EVM compatible chains</li>
+            <li>Solidity smart contracts</li>
+            <li>ethers.js / web3.js</li>
+            <li>Layer-2 (Polygon, Optimism) for low fees</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-semibold mb-2">AI, Mobile & Ops</h4>
+          <ul className="text-sm text-gray-600 space-y-1">
+            <li>TensorFlow Lite / ONNX Runtime (edge inference)</li>
+            <li>SHAP / LIME (explainability)</li>
+            <li>React Native / Expo (mobile apps)</li>
+            <li>Docker, GitHub Actions (CI/CD)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="mt-4 text-xs text-gray-500">
+        © {new Date().getFullYear()} Decentralized AI Swarm — Paranox Hackathon.
+      </div>
+    </Card>
+  </footer>
+);
+
 // 5. Main App Container
 const App = () => {
     const [view, setView] = useState('Dashboard');
@@ -431,10 +489,15 @@ const App = () => {
             });
 
             setModal({
-                isOpen: true,
-                title: 'Transaction Confirmed',
-                message: `📸 Image verified! ${earnedTokens.toFixed(2)} $PEST tokens rewarded via Smart Contract simulation.`,
-                isSuccess: true,
+            isOpen: true,
+            title: (
+                <>
+                Transaction Confirmed <br />
+                (backend pending)
+                </>
+            ),
+            message: `📸 Image verified! ${earnedTokens.toFixed(2)} $PEST tokens rewarded via Smart Contract simulation.`,
+            isSuccess: true,
             });
 
         } catch (e) {
@@ -509,6 +572,11 @@ const App = () => {
                 return (
                     <div className="space-y-8">
                         <h1 className="text-3xl font-bold text-gray-800 border-b pb-2">Swarm AI Dashboard Overview</h1>
+                        <p className="text-sm text-gray-700">
+                          Farmers lose crops due to unexpected pest outbreaks that spread fast. Solution:
+                          Farmers contribute crop images (via mobile apps) to a decentralized blockchain data pool. 
+                          Federated AI models (trained locally, no central server) predict pest/disease outbreaks regionally.
+                        </p>
                         <SwarmWallet 
                             wallet={wallet} 
                             onImageUpload={handleImageUpload} 
@@ -530,7 +598,8 @@ const App = () => {
             case 'DAO':
                 return (
                     <>
-                        <h1 className="text-3xl font-bold text-gray-800 border-b pb-2 mb-8">Decentralized Governance (DAO)</h1>
+                        <h1 className="text-3xl font-bold text-gray-800 border-b pb-2 mb-4">Community Voting</h1>
+                        <p className="text-sm text-gray-700 mb-6">Help decide model parameters that affect alert sensitivity. Clear local feedback helps reduce false alarms and protect crops.</p>
                         <DaoGovernance 
                             proposal={proposal} 
                             handleVote={handleVote} 
@@ -546,25 +615,46 @@ const App = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-green-50 to-teal-100 p-4 sm:p-8 font-['Inter']">
+        <div 
+          className="min-h-screen p-4 sm:p-8 font-['Inter']" 
+          style={{
+            backgroundImage: `url(${bgImagePath})`,
+            backgroundSize: 'cover',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center'
+          }}
+        >
             <div className="max-w-6xl mx-auto">
-                {/* Navigation */}
-                <nav className="flex space-x-4 p-3 bg-white/90 backdrop-blur-md rounded-xl shadow-lg mb-8 border border-green-200">
+                {/* Header: round icon + title + subtitle */}
+                <header className="flex items-center justify-between mb-6 bg-white/0 p-2 rounded-md">
+                  <div className="flex items-center space-x-4">
+                    <div className="w-14 h-14 rounded-full overflow-hidden bg-white/80 flex items-center justify-center border border-gray-200 shadow-sm">
+                      <img src={headerIconPath} alt="logo" className="w-full h-full object-cover" />
+                    </div>
+                    <div>
+                      <h1 className="text-2xl font-bold text-gray-900">Pest/Disease Outbreak Prediction</h1>
+                      <p className="text-xs text-gray-700">Decentralized AI Swarm predictor</p>
+                    </div>
+                  </div>
+
+                  {/* Page toggles moved to header-right (farmer friendly labels + small technical name) */}
+                  <div className="flex space-x-3">
                     <button 
                         onClick={() => setView('Dashboard')} 
-                        className={`flex items-center space-x-2 px-4 py-2 rounded-lg font-semibold transition duration-150 ${view === 'Dashboard' ? 'bg-green-600 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}
+                        className={`flex flex-col items-start px-4 py-2 rounded-lg font-semibold transition duration-150 ${view === 'Dashboard' ? 'bg-green-600 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}
                     >
-                        <Leaf className="w-5 h-5" />
-                        <span>AI Swarm Dashboard</span>
+                        <span>Field Alerts</span>
+                        <span className="text-xs font-normal opacity-80">AI Swarm Dashboard</span>
                     </button>
                     <button 
                         onClick={() => setView('DAO')} 
-                        className={`flex items-center space-x-2 px-4 py-2 rounded-lg font-semibold transition duration-150 ${view === 'DAO' ? 'bg-green-600 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}
+                        className={`flex flex-col items-start px-4 py-2 rounded-lg font-semibold transition duration-150 ${view === 'DAO' ? 'bg-green-600 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}`}
                     >
-                        <Users className="w-5 h-5" />
-                        <span>DAO Governance (Web3)</span>
+                        <span>Community Votes</span>
+                        <span className="text-xs font-normal opacity-80">DAO Governance</span>
                     </button>
-                </nav>
+                  </div>
+                </header>
 
                 {/* Content */}
                 {renderContent()}
@@ -587,6 +677,9 @@ const App = () => {
                     isSuccess={modal.isSuccess}
                 />
             )}
+
+            {/* Insert Footer */}
+            <Footer />
 
             <style>{`
                 /* Load Inter font (best practice for Tailwind) */
