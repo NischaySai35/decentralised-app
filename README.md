@@ -2,6 +2,18 @@
 
 Lightweight decentralized web app that helps farmers detect pest infections by collecting farmer-submitted images and metadata, rewarding contributions with a token simulation, and enabling community governance via a DAO-style proposal. Data is stored in Firestore and updated with transactions to preserve immutability and auditability (simulated Web3 flow).
 
+---
+
+**Platform Overview**
+
+<br>
+<img src="./src/img8.jpg" width="560" />
+
+<br>
+<img src="./src/img9.jpg" width="560" />
+
+---
+
 ## Key files and symbols
 - Main UI and logic: `src/SwarmDashboard.jsx`
   - Components: `SwarmWallet`, `DaoGovernance`, `OutbreakMap`
